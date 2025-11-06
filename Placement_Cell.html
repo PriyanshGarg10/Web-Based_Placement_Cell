@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Cell Portal</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Base font */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Hide all pages by default */
+        .page-content {
+            display: none;
+        }
+
+        /* Show the active page */
+        .page-content.active {
+            display: block;
+        }
+
+        /* Simple fade-in animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #64748b;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            '50': '#eff6ff',
+                            '100': '#dbeafe',
+                            '200': '#bfdbfe',
+                            '300': '#93c5fd',
+                            '400': '#60a5fa',
+                            '500': '#3b82f6',
+                            '600': '#2563eb',
+                            '700': '#1d4ed8',
+                            '800': '#1e40af',
+                            '900': '#1e3a8a',
+                            '950': '#172554',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Header Navigation -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <button data-page="page-home" class="nav-link flex items-center gap-2 text-2xl font-bold text-primary-700">
+                        <i data-lucide="graduation-cap"></i>
+                        <span>Placement Cell</span>
+                    </button>
+                </div>
+
+                <!-- Desktop Nav Links -->
+                <div class="hidden md:flex md:items-center md:space-x-6">
+                    <button data-page="page-home" class="nav-link text-slate-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium active:font-semibold" data-active-page="page-home">Home</button>
+                    <button data-page="page-job-listings" class="nav-link text-slate-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium" data-active-page="page-job-listings">Job Listings</button>
+                    <button data-page="page-company-profiles" class="nav-link text-slate-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium" data-active-page="page-company-profiles">Companies</button>
+                    
+                    <!-- Auth Links - Default View -->
+                    <div id="nav-default-auth" class="flex items-center space-x-2">
+                        <button data-page="page-student-login" class="nav-link text-slate-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium" data-active-page="page-student-login">Student Login</button>
+                        <button data-page="page-student-register" class="nav-link bg-primary-600 text-white hover:bg-primary-700 px-4 py-2 rounded-md text-sm font-medium shadow-sm">
+                            Register
+                        </button>
+                        <button data-page="page-admin-login" class="nav-link text-sm text-slate-500 hover:text-primary-600 ml-4">Admin</button>
+                    </div>
+
+                    <!-- Auth Links - Student Logged In View -->
+                    <div id="nav-student-auth" class="hidden items-center space-x-4">
+                        <button data-page="page-student-dashboard" class="nav-link text-slate-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium" data-active-page="page-student-dashboard">My Dashboard</button>
+                        <button id="btn-student-logout" class="nav-link text-slate-500 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium">Logout</button>
+                    </div>
+
+                    <!-- Auth Links - Admin Logged In View -->
+                    <div id="nav-admin-auth" class="hidden items-center space-x-4">
+                        <button data-page="page-admin-dashboard" class="nav-link text-primary-600 font-semibold px-3 py-2 rounded-md text-sm" data-active-page="page-admin-dashboard">Admin Dashboard</button>
+                        <button id="btn-admin-logout" class="nav-link text-slate-500 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium">Logout</button>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500">
+                        <span class="sr-only">Open main menu</span>
+                        <i id="menu-icon-open" data-lucide="menu"></i>
+                        <i id="menu-icon-close" data-lucide="x" class="hidden"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button data-page="page-home" class="nav-link text-slate-600 hover:bg-slate-100 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium active:font-semibold" data-active-page="page-home">Home</button>
+                <button data-page="page-job-listings" class="nav-link text-slate-600 hover:bg-slate-100 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium" data-active-page="page-job-listings">Job Listings</button>
+                <button data-page="page-company-profiles" class="nav-link text-slate-600 hover:bg-slate-100 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium" data-active-page="page-company-profiles">Companies</button>
+            </div>
+            <!-- Mobile Auth Links -->
+            <div class="pt-4 pb-3 border-t border-slate-200">
+                <div id="mobile-nav-default-auth" class="px-2 space-y-1">
+                    <button data-page="page-student-login" class="nav-link w-full text-left text-slate-600 hover:bg-slate-100 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium" data-active-page="page-student-login">Student Login</button>
+                    <button data-page="page-student-register" class="nav-link w-full text-left bg-primary-600 text-white hover:bg-primary-700 block px-3 py-2 rounded-md text-base font-medium shadow-sm">
+                        Register
+                    </button>
+                     <button data-page="page-admin-login" class="nav-link w-full text-left text-slate-500 hover:bg-slate-100 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium mt-2" data-active-page="page-admin-login">Admin Login</button>
+                </div>
+                <div id="mobile-nav-student-auth" class="hidden px-2 space-y-1">
+                    <button data-page="page-student-dashboard" class="nav-link w-full text-left text-slate-600 hover:bg-slate-100 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium" data-active-page="page-student-dashboard">My Dashboard</button>
+                    <button id="btn-mobile-student-logout" class="nav-link w-full text-left text-slate-500 hover:bg-slate-100 hover:text-red-600 block px-3 py-2 rounded-md text-base font-medium">Logout</button>
+                </div>
+                 <div id="mobile-nav-admin-auth" class="hidden px-2 space-y-1">
+                    <button data-page="page-admin-dashboard" class="nav-link w-full text-left text-primary-600 font-semibold hover:bg-slate-100 block px-3 py-2 rounded-md text-base" data-active-page="page-admin-dashboard">Admin Dashboard</button>
+                    <button id="btn-mobile-admin-logout" class="nav-link w-full text-left text-slate-500 hover:bg-slate-100 hover:text-red-600 block px-3 py-2 rounded-md text-base font-medium">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <!-- Page: Home -->
+        <section id="page-home" class="page-content active fade-in">
+            <!-- Hero Section -->
+            <div class="relative bg-gradient-to-r from-primary-700 to-primary-500 text-white rounded-2xl shadow-xl overflow-hidden p-8 md:p-16">
+                <div class="relative z-10">
+                    <h1 class="text-4xl md:text-5xl font-extrabold mb-4">Find Your Dream Job Today</h1>
+                    <p class="text-lg md:text-xl text-primary-100 max-w-2xl mb-8">Connecting talented students with top companies. Your future starts here.</p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button data-page="page-job-listings" class="nav-link bg-white text-primary-700 font-semibold px-8 py-3 rounded-lg shadow-md hover:bg-primary-50 transition duration-300 transform hover:scale-105">
+                            Browse Job Listings
+                        </button>
+                        <button data-page="page-student-register" class="nav-link bg-transparent border-2 border-white text-white font-semibold px-8 py-3 rounded-lg hover:bg-white hover:text-primary-700 transition duration-300">
+                            Register as a Student
+                        </button>
+                    </div>
+                </div>
+                <!-- Decorative background elements -->
+                <div class="absolute top-0 right-0 -mt-16 -mr-16 w-64 h-64 bg-white opacity-10 rounded-full"></div>
+                <div class="absolute bottom-0 left-0 -mb-24 -ml-24 w-80 h-80 bg-white opacity-10 rounded-full"></div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="mt-16">
+                <h2 class="text-3xl font-bold text-center text-slate-900 mb-12">How It Works</h2>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Feature 1 -->
+                    <div class="bg-white p-8 rounded-lg shadow-lg text-center transform transition duration-500 hover:scale-105">
+                        <div class="flex items-center justify-center w-16 h-16 bg-primary-100 text-primary-600 rounded-full mx-auto mb-6">
+                            <i data-lucide="user-plus" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">1. Create Your Profile</h3>
+                        <p class="text-slate-600">Sign up and build your professional profile, upload your resume, and showcase your skills.</p>
+                    </div>
+                    <!-- Feature 2 -->
+                    <div class="bg-white p-8 rounded-lg shadow-lg text-center transform transition duration-500 hover:scale-105">
+                        <div class="flex items-center justify-center w-16 h-16 bg-primary-100 text-primary-600 rounded-full mx-auto mb-6">
+                            <i data-lucide="search" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">2. Search & Apply</h3>
+                        <p class="text-slate-600">Browse hundreds of job listings from top companies and apply with a single click.</p>
+                    </div>
+                    <!-- Feature 3 -->
+                    <div class="bg-white p-8 rounded-lg shadow-lg text-center transform transition duration-500 hover:scale-105">
+                        <div class="flex items-center justify-center w-16 h-16 bg-primary-100 text-primary-600 rounded-full mx-auto mb-6">
+                            <i data-lucide="bar-chart-2" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">3. Track Your Progress</h3>
+                        <p class="text-slate-600">Keep track of all your applications and their statuses in your personal dashboard.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Companies -->
+            <div class="mt-20">
+                <h2 class="text-3xl font-bold text-center text-slate-900 mb-12">Our Recruiting Partners</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-8 items-center">
+                    <div class="flex justify-center">
+                        <img src="https://placehold.co/120x60/f0f9ff/1d4ed8?text=TechCorp" alt="TechCorp Logo" class="grayscale hover:grayscale-0 transition duration-300 opacity-60 hover:opacity-100">
+                    </div>
+                    <div class="flex justify-center">
+                        <img src="https://placehold.co/120x60/f0f9ff/1d4ed8?text=InnovateInc" alt="InnovateInc Logo" class="grayscale hover:grayscale-0 transition duration-300 opacity-60 hover:opacity-100">
+                    </div>
+                    <div class="flex justify-center">
+                        <img src="https://placehold.co/120x60/f0f9ff/1d4ed8?text=FutureSys" alt="FutureSys Logo" class="grayscale hover:grayscale-0 transition duration-300 opacity-60 hover:opacity-100">
+                    </div>
+                    <div class="flex justify-center">
+                        <img src="https://placehold.co/120x60/f0f9ff/1d4ed8?text=DataWave" alt="DataWave Logo" class="grayscale hover:grayscale-0 transition duration-300 opacity-60 hover:opacity-100">
+                    </div>
+                    <div class="flex justify-center">
+                        <img src="https://placehold.co/120x60/f0f9ff/1d4ed8?text=QuantumLeap" alt="QuantumLeap Logo" class="grayscale hover:grayscale-0 transition duration-300 opacity-60 hover:opacity-100">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page: Job Listings -->
+        <section id="page-job-listings" class="page-content fade-in">
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-8">Available Job Listings</h1>
+            
+            <!-- Filters -->
+            <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <input type="text" id="filter-keyword" placeholder="Keywords (e.g. 'Developer')" class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    <input type="text" id="filter-location" placeholder="Location (e.g. 'New York')" class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    <select id="filter-type" class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white">
+                        <option value="">All Job Types</option>
+                        <option value="Full-time">Full-time</option>
+                        <option value="Internship">Internship</option>
+                        <option value="Part-time">Part-time</option>
+                    </select>
+                    <button id="filter-button" class="w-full bg-primary-600 text-white font-semibold px-6 py-2 rounded-md hover:bg-primary-700 transition duration-300 flex items-center justify-center gap-2">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        <span>Search</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Job List -->
+            <div class="space-y-6" id="job-list-container">
+                <!-- Job cards will be dynamically inserted here -->
+            </div>
+        </section>
+
+        <!-- Page: Company Profiles -->
+        <section id="page-company-profiles" class="page-content fade-in">
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-8">Company Profiles</h1>
+            <p class="text-lg text-slate-600 mb-12">Learn more about the top companies recruiting from our institution.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="company-list-container">
+                <!-- Company profile cards will be dynamically inserted here -->
+            </div>
+        </section>
+
+        <!-- Page: Student Registration -->
+        <section id="page-student-register" class="page-content fade-in">
+            <div class="max-w-3xl mx-auto bg-white p-8 md:p-12 rounded-2xl shadow-xl">
+                <h1 class="text-3xl font-extrabold text-slate-900 mb-2">Student Registration</h1>
+                <p class="text-slate-600 mb-8">Create your account to start applying for jobs.</p>
+                <form id="form-student-register" class="space-y-6">
+                    <!-- Personal Details -->
+                    <div>
+                        <h2 class="text-xl font-semibold text-primary-700 border-b border-primary-200 pb-2 mb-4">Personal Details</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="reg-first-name" class="block text-sm font-medium text-slate-700 mb-1">First Name</label>
+                                <input type="text" id="reg-first-name" name="first-name" required class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                            <div>
+                                <label for="reg-last-name" class="block text-sm font-medium text-slate-700 mb-1">Last Name</label>
+                                <input type="text" id="reg-last-name" name="last-name" required class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                            <div>
+                                <label for="reg-email" class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+                                <input type="email" id="reg-email" name="email" required class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                            <div>
+                                <label for="reg-phone" class="block text-sm font-medium text-slate-700 mb-1">Phone Number</label>
+                                <input type="tel" id="reg-phone" name="phone" class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                            <div>
+                                <label for="reg-password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                                <input type="password" id="reg-password" name="password" required class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                            <div>
+                                <label for="reg-confirm-password" class="block text-sm font-medium text-slate-700 mb-1">Confirm Password</label>
+                                <input type="password" id="reg-confirm-password" name="confirm-password" required class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Academic Details -->
+                    <div>
+                        <h2 class="text-xl font-semibold text-primary-700 border-b border-primary-200 pb-2 mb-4">Academic Details</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="reg-student-id" class="block text-sm font-medium text-slate-700 mb-1">Student ID / Roll No.</label>
+                                <input type="text" id="reg-student-id" name="student-id" required class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                            <div>
+                                <label for="reg-degree" class="block text-sm font-medium text-slate-700 mb-1">Degree</label>
+                                <input type="text" id="reg-degree" name="degree" placeholder="e.g. B.Tech, M.Sc" class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                             <div>
+                                <label for="reg-branch" class="block text-sm font-medium text-slate-700 mb-1">Branch / Specialization</label>
+                                <input type="text" id="reg-branch" name="branch" placeholder="e.g. Computer Science" class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                            <div>
+                                <label for="reg-grad-year" class="block text-sm font-medium text-slate-700 mb-1">Graduation Year</label>
+                                <input type="number" id="reg-grad-year" name="grad-year" min="2020" max="2030" placeholder="e.g. 2025" class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resume Upload -->
+                    <div>
+                        <h2 class="text-xl font-semibold text-primary-700 border-b border-primary-200 pb-2 mb-4">Resume / CV</h2>
+                        <div>
+                            <label for="reg-resume" class="block text-sm font-medium text-slate-700 mb-1">Upload Resume (PDF, DOCX)</label>
+                            <input type="file" id="reg-resume" name="resume" accept=".pdf,.doc,.docx" class="w-full text-sm text-slate-500
+                                file:mr-4 file:py-2 file:px-4
+                                file:rounded-full file:border-0
+                                file:text-sm file:font-semibold
+                                file:bg-primary-50 file:text-primary-700
+                                hover:file:bg-primary-100
+                            ">
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-4">
+                        <button type="submit" class="w-full bg-primary-600 text-white font-semibold px-8 py-3 rounded-md hover:bg-primary-700 transition duration-300 flex items-center justify-center gap-2 text-lg">
+                            Create Account
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Page: Student Login -->
+        <section id="page-student-login" class="page-content fade-in">
+            <div class="max-w-md mx-auto bg-white p-8 md:p-12 rounded-2xl shadow-xl mt-12">
+                <div class="text-center">
+                    <i data-lucide="user" class="w-16 h-16 text-primary-600 mx-auto mb-4"></i>
+                    <h1 class="text-3xl font-extrabold text-slate-900 mb-2">Student Login</h1>
+                    <p class="text-slate-600 mb-8">Access your dashboard and applications.</p>
+                </div>
+                <form id="form-student-login" class="space-y-6">
+                    <div>
+                        <label for="login-email" class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+                        <input type="email" id="login-email" name="email" required class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" value="student@example.com">
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                        <input type="password" id="login-password" name="password" required class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" value="password123">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <a href="#" class="text-sm text-primary-600 hover:underline">Forgot password?</a>
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full bg-primary-600 text-white font-semibold px-8 py-3 rounded-md hover:bg-primary-700 transition duration-300 flex items-center justify-center gap-2 text-lg">
+                            Login
+                        </button>
+                    </div>
+                </form>
+                <p class="text-center text-slate-600 mt-8">
+                    Don't have an account? 
+                    <button data-page="page-student-register" class="nav-link font-semibold text-primary-600 hover:underline">Register here</button>
+                </p>
+            </div>
+        </section>
+
+        <!-- Page: Student Dashboard (Application Tracking) -->
+        <section id="page-student-dashboard" class="page-content fade-in">
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-8">My Dashboard</h1>
+            
+            <!-- Welcome Message -->
+            <div class="bg-white p-8 rounded-lg shadow-md mb-8">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">Welcome back, Student!</h2>
+                <p class="text-slate-600">Here's an overview of your job applications. You can also <button data-page="page-student-register" class="nav-link text-primary-600 font-medium hover:underline inline">update your profile</button> or <button data-page="page-job-listings" class="nav-link text-primary-600 font-medium hover:underline inline">browse more jobs</button>.</p>
+            </div>
+
+            <!-- Application Tracking -->
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800 mb-6">Application Tracking</h2>
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-max text-left">
+                            <thead class="bg-slate-100 border-b border-slate-200">
+                                <tr>
+                                    <th class="px-6 py-4 text-sm font-semibold text-slate-600 uppercase tracking-wider">Job Title</th>
+                                    <th class="px-6 py-4 text-sm font-semibold text-slate-600 uppercase tracking-wider">Company</th>
+                                    <th class="px-6 py-4 text-sm font-semibold text-slate-600 uppercase tracking-wider">Date Applied</th>
+                                    <th class="px-6 py-4 text-sm font-semibold text-slate-600 uppercase tracking-wider">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200" id="application-list-container">
+                                <!-- Application rows will be dynamically inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Page: Admin Login -->
+        <section id="page-admin-login" class="page-content fade-in">
+            <div class="max-w-md mx-auto bg-white p-8 md:p-12 rounded-2xl shadow-xl mt-12">
+                <div class="text-center">
+                    <i data-lucide="shield" class="w-16 h-16 text-primary-800 mx-auto mb-4"></i>
+                    <h1 class="text-3xl font-extrabold text-slate-900 mb-2">Admin Login</h1>
+                    <p class="text-slate-600 mb-8">Access the placement cell dashboard.</p>
+                </div>
+                <form id="form-admin-login" class="space-y-6">
+                    <div>
+                        <label for="admin-email" class="block text-sm font-medium text-slate-700 mb-1">Admin Email</label>
+                        <input type="email" id="admin-email" name="email" required class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" value="admin@example.com">
+                    </div>
+                    <div>
+                        <label for="admin-password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                        <input type="password" id="admin-password" name="password" required class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" value="adminpass">
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full bg-primary-800 text-white font-semibold px-8 py-3 rounded-md hover:bg-primary-900 transition duration-300 flex items-center justify-center gap-2 text-lg">
+                            Login
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Page: Admin Dashboard -->
+        <section id="page-admin-dashboard" class="page-content fade-in">
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-8">Admin Dashboard</h1>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg flex items-center gap-4">
+                    <div class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-primary-100 text-primary-600 rounded-full">
+                        <i data-lucide="briefcase"></i>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-slate-800">128</div>
+                        <div class="text-sm font-medium text-slate-500 uppercase">Active Jobs</div>
+                    </div>
+                </div>
+                 <div class="bg-white p-6 rounded-lg shadow-lg flex items-center gap-4">
+                    <div class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-green-100 text-green-600 rounded-full">
+                        <i data-lucide="clipboard-check"></i>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-slate-800">542</div>
+                        <div class="text-sm font-medium text-slate-500 uppercase">Applications</div>
+                    </div>
+                </div>
+                 <div class="bg-white p-6 rounded-lg shadow-lg flex items-center gap-4">
+                    <div class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-blue-100 text-blue-600 rounded-full">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-slate-800">830</div>
+                        <div class="text-sm font-medium text-slate-500 uppercase">Registered Students</div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg flex items-center gap-4">
+                    <div class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-indigo-100 text-indigo-600 rounded-full">
+                        <i data-lucide="building"></i>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-slate-800">45</div>
+                        <div class="text-sm font-medium text-slate-500 uppercase">Companies</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Actions -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Manage Job Listings -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-6">Manage Job Listings</h2>
+                    <button class="w-full bg-green-600 text-white font-semibold px-6 py-3 rounded-md hover:bg-green-700 transition duration-300 flex items-center justify-center gap-2 mb-4">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        <span>Add New Job Listing</span>
+                    </button>
+                    <div class="space-y-3 max-h-96 overflow-y-auto pr-2">
+                        <!-- Mock Job List for Admin -->
+                        <div class="flex items-center justify-between p-4 border rounded-md bg-slate-50">
+                            <div>
+                                <div class="font-semibold text-slate-700">Software Engineer Intern</div>
+                                <div class="text-sm text-slate-500">TechCorp</div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="p-2 text-blue-600 hover:bg-blue-100 rounded-full"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                                <button class="p-2 text-red-600 hover:bg-red-100 rounded-full"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 border rounded-md bg-slate-50">
+                            <div>
+                                <div class="font-semibold text-slate-700">Data Analyst</div>
+                                <div class="text-sm text-slate-500">InnovateInc</div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="p-2 text-blue-600 hover:bg-blue-100 rounded-full"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                                <button class="p-2 text-red-600 hover:bg-red-100 rounded-full"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 border rounded-md bg-slate-50">
+                            <div>
+                                <div class="font-semibold text-slate-700">Cloud Solutions Architect</div>
+                                <div class="text-sm text-slate-500">FutureSys</div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="p-2 text-blue-600 hover:bg-blue-100 rounded-full"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                                <button class="p-2 text-red-600 hover:bg-red-100 rounded-full"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Applications -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-6">Recent Applications</h2>
+                    <div class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                        <!-- Mock Application List -->
+                        <div class="p-4 border rounded-md bg-slate-50">
+                            <div class="flex items-center justify-between">
+                                <div class="font-semibold text-slate-700">Jane Doe</div>
+                                <div class="text-sm text-green-600 font-medium bg-green-100 px-2 py-0.5 rounded-full">New</div>
+                            </div>
+                            <div class="text-sm text-slate-500">Applied for <span class="font-medium text-slate-600">Software Engineer Intern</span> at TechCorp</div>
+                            <div class="text-xs text-slate-400 mt-2">2 minutes ago</div>
+                        </div>
+                         <div class="p-4 border rounded-md bg-slate-50">
+                            <div class="flex items-center justify-between">
+                                <div class="font-semibold text-slate-700">John Smith</div>
+                                <div class="text-sm text-yellow-600 font-medium bg-yellow-100 px-2 py-0.5 rounded-full">Pending</div>
+                            </div>
+                            <div class="text-sm text-slate-500">Applied for <span class="font-medium text-slate-600">Data Analyst</span> at InnovateInc</div>
+                            <div class="text-xs text-slate-400 mt-2">1 hour ago</div>
+                        </div>
+                        <div class="p-4 border rounded-md bg-slate-50">
+                            <div class="flex items-center justify-between">
+                                <div class="font-semibold text-slate-700">Alex Johnson</div>
+                                <div class="text-sm text-green-600 font-medium bg-green-100 px-2 py-0.5 rounded-full">New</div>
+                            </div>
+                            <div class="text-sm text-slate-500">Applied for <span class="font-medium text-slate-600">Cloud Solutions Architect</span> at FutureSys</div>
+                            <div class="text-xs text-slate-400 mt-2">3 hours ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-300 mt-20">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- About -->
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-4">Placement Cell</h3>
+                    <p class="text-sm text-slate-400">Our mission is to bridge the gap between talented students and industry-leading companies, fostering successful careers.</p>
+                </div>
+                <!-- Quick Links -->
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><button data-page="page-home" class="nav-link text-sm hover:text-white transition-colors">Home</button></li>
+                        <li><button data-page="page-job-listings" class="nav-link text-sm hover:text-white transition-colors">Job Listings</button></li>
+                        <li><button data-page="page-company-profiles" class="nav-link text-sm hover:text-white transition-colors">Companies</button></li>
+                        <li><button data-page="page-admin-login" class="nav-link text-sm hover:text-white transition-colors">Admin Portal</button></li>
+                    </ul>
+                </div>
+                <!-- Resources -->
+                 <div>
+                    <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">For Students</h3>
+                    <ul class="space-y-2">
+                        <li><button data-page="page-student-login" class="nav-link text-sm hover:text-white transition-colors">Login</button></li>
+                        <li><button data-page="page-student-register" class="nav-link text-sm hover:text-white transition-colors">Register</button></li>
+                        <li><button class="text-sm hover:text-white transition-colors">Resume Tips</button></li>
+                        <li><button class="text-sm hover:text-white transition-colors">Interview Prep</button></li>
+                    </ul>
+                </div>
+                <!-- Contact -->
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Contact Us</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-center gap-2">
+                            <i data-lucide="map-pin" class="w-4 h-4 flex-shrink-0"></i>
+                            <span>123 University Ave, Campus City</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i data-lucide="phone" class="w-4 h-4 flex-shrink-0"></i>
+                            <span>(123) 456-7890</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i data-lucide="mail" class="w-4 h-4 flex-shrink-0"></i>
+                            <span>placement@university.edu</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-700 mt-8 pt-8 text-center text-sm text-slate-500">
+                <p>&copy; 2025 University Placement Cell. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global Toast Message -->
+    <div id="toast" class="fixed bottom-10 right-10 bg-green-600 text-white px-6 py-3 rounded-lg shadow-xl translate-x-[150%] transform transition-transform duration-500 ease-out z-50">
+        <span id="toast-message">Success!</span>
+    </div>
+
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- MOCK DATA ---
+            const mockJobs = [
+                { id: 1, title: 'Software Engineer Intern', company: 'TechCorp', location: 'New York, NY', type: 'Internship', description: 'Work on exciting projects with our engineering team. Must know JavaScript and Python.' },
+                { id: 2, title: 'Data Analyst (Full-time)', company: 'InnovateInc', location: 'San Francisco, CA', type: 'Full-time', description: 'Analyze large datasets to drive business decisions. SQL and R/Python required.' },
+                { id: 3, title: 'Cloud Solutions Architect', company: 'FutureSys', location: 'Austin, TX', type: 'Full-time', description: 'Design and implement cloud infrastructure for enterprise clients. AWS/Azure experience.' },
+                { id: 4, title: 'UX/UI Designer (Part-time)', company: 'DataWave', location: 'Remote', type: 'Part-time', description: 'Create intuitive and beautiful user interfaces for our web and mobile apps. Figma/Sketch proficient.' },
+                { id: 5, title: 'Marketing Intern', company: 'QuantumLeap', location: 'Boston, MA', type: 'Internship', description: 'Assist with social media campaigns, content creation, and market research.' },
+                { id: 6, title: 'Junior Backend Developer', company: 'TechCorp', location: 'New York, NY', type: 'Full-time', description: 'Build and maintain server-side logic, APIs, and integrations. Experience with Node.js or Java preferred.' },
+            ];
+
+            const mockCompanies = [
+                { name: 'TechCorp', industry: 'Technology', logo: 'https://placehold.co/100x100/f0f9ff/1d4ed8?text=TC', description: 'A leading innovator in enterprise software solutions and cloud computing.' },
+                { name: 'InnovateInc', industry: 'Data Science', logo: 'https://placehold.co/100x100/f0f9ff/1d4ed8?text=II', description: 'Pioneering new frontiers in artificial intelligence and machine learning.' },
+                { name: 'FutureSys', industry: 'Cloud Services', logo: 'https://placehold.co/100x100/f0f9ff/1d4ed8?text=FS', description: 'Global provider of cloud infrastructure and managed IT services.' },
+                { name: 'DataWave', industry: 'Analytics', logo: 'https://placehold.co/100x100/f0f9ff/1d4ed8?text=DW', description: 'Helping businesses unlock the power of their data with advanced analytics.' },
+                { name: 'QuantumLeap', industry: 'Marketing', logo: 'https://placehold.co/100x100/f0f9ff/1d4ed8?text=QL', description: 'A digital marketing agency focused on growth and brand strategy.' },
+                { name: 'AlphaBase', industry: 'Finance', logo: 'https://placehold.co/100x100/f0f9ff/1d4ed8?text=AB', description: 'Financial technology firm specializing in algorithmic trading.' },
+            ];
+
+            let mockApplications = [
+                { jobTitle: 'Software Engineer Intern', company: 'TechCorp', dateApplied: '2025-10-28', status: 'Applied' },
+                { jobTitle: 'Data Analyst (Full-time)', company: 'InnovateInc', dateApplied: '2025-10-25', status: 'Under Review' },
+            ];
+
+            // --- STATE ---
+            let authState = {
+                isStudentLoggedIn: false,
+                isAdminLoggedIn: false
+            };
+
+            // --- SELECTORS ---
+            const pages = document.querySelectorAll('.page-content');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuIconOpen = document.getElementById('menu-icon-open');
+            const menuIconClose = document.getElementById('menu-icon-close');
+            
+            const navDefault = document.getElementById('nav-default-auth');
+            const navStudent = document.getElementById('nav-student-auth');
+            const navAdmin = document.getElementById('nav-admin-auth');
+            const mobileNavDefault = document.getElementById('mobile-nav-default-auth');
+            const mobileNavStudent = document.getElementById('mobile-nav-student-auth');
+            const mobileNavAdmin = document.getElementById('mobile-nav-admin-auth');
+
+            const studentLogoutButtons = [document.getElementById('btn-student-logout'), document.getElementById('btn-mobile-student-logout')];
+            const adminLogoutButtons = [document.getElementById('btn-admin-logout'), document.getElementById('btn-mobile-admin-logout')];
+            
+            const jobListContainer = document.getElementById('job-list-container');
+            const companyListContainer = document.getElementById('company-list-container');
+            const applicationListContainer = document.getElementById('application-list-container');
+            
+            const filterButton = document.getElementById('filter-button');
+            
+            const formStudentLogin = document.getElementById('form-student-login');
+            const formAdminLogin = document.getElementById('form-admin-login');
+            const formStudentRegister = document.getElementById('form-student-register');
+
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+
+            // --- FUNCTIONS ---
+            
+            /**
+             * Initialize Lucide icons
+             */
+            function initIcons() {
+                lucide.createIcons();
+            }
+
+            /**
+             * Show a toast notification
+             * @param {string} message - The message to display
+             * @param {boolean} [isError=false] - If true, show an error toast
+             */
+            function showToast(message, isError = false) {
+                toastMessage.textContent = message;
+                toast.classList.toggle('bg-red-600', isError);
+                toast.classList.toggle('bg-green-600', !isError);
+                
+                toast.classList.remove('translate-x-[150%]');
+                toast.classList.add('translate-x-0');
+                
+                setTimeout(() => {
+                    toast.classList.remove('translate-x-0');
+                    toast.classList.add('translate-x-[150%]');
+                }, 3000);
+            }
+
+            /**
+             * Show a specific page and hide others
+             * @param {string} pageId - The ID of the page to show
+             */
+            function showPage(pageId) {
+                // Find target page
+                const targetPage = document.getElementById(pageId);
+                
+                if (!targetPage) {
+                    console.warn(`Page with ID "${pageId}" not found. Defaulting to home.`);
+                    targetPage = document.getElementById('page-home');
+                    pageId = 'page-home';
+                }
+
+                // Hide all pages
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                // Show the target page
+                targetPage.classList.add('active');
+                
+                // Update active nav links
+                navLinks.forEach(link => {
+                    if (link.dataset.activePage === pageId) {
+                        link.classList.add('active:font-semibold', 'text-primary-600');
+                    } else {
+                        link.classList.remove('active:font-semibold', 'text-primary-600');
+                    }
+                });
+                
+                // Close mobile menu
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                    menuIconOpen.classList.remove('hidden');
+                    menuIconClose.classList.add('hidden');
+                }
+
+                // Scroll to top
+                window.scrollTo(0, 0);
+
+                // Load data for specific pages
+                if (pageId === 'page-job-listings') {
+                    renderJobListings(mockJobs);
+                }
+                if (pageId === 'page-company-profiles') {
+                    renderCompanyProfiles(mockCompanies);
+                }
+                if (pageId === 'page-student-dashboard') {
+                    renderApplicationList(mockApplications);
+                }
+            }
+
+            /**
+             * Update the navigation bar based on auth state
+             */
+            function updateNav() {
+                if (authState.isStudentLoggedIn) {
+                    navDefault.classList.add('hidden');
+                    navStudent.classList.remove('hidden');
+                    navAdmin.classList.add('hidden');
+                    mobileNavDefault.classList.add('hidden');
+                    mobileNavStudent.classList.remove('hidden');
+                    mobileNavAdmin.classList.add('hidden');
+                } else if (authState.isAdminLoggedIn) {
+                    navDefault.classList.add('hidden');
+                    navStudent.classList.add('hidden');
+                    navAdmin.classList.remove('hidden');
+                    mobileNavDefault.classList.add('hidden');
+                    mobileNavStudent.classList.add('hidden');
+                    mobileNavAdmin.classList.remove('hidden');
+                } else {
+                    navDefault.classList.remove('hidden');
+                    navStudent.classList.add('hidden');
+                    navAdmin.classList.add('hidden');
+                    mobileNavDefault.classList.remove('hidden');
+                    mobileNavStudent.classList.add('hidden');
+                    mobileNavAdmin.classList.add('hidden');
+                }
+            }
+            
+            /**
+             * Render the list of jobs
+             * @param {Array} jobs - Array of job objects
+             */
+            function renderJobListings(jobs) {
+                if (!jobListContainer) return;
+                jobListContainer.innerHTML = ''; // Clear existing
+                
+                if(jobs.length === 0) {
+                    jobListContainer.innerHTML = `<div class="bg-white p-8 rounded-lg shadow-md text-center text-slate-500">
+                        <i data-lucide="search-x" class="w-16 h-16 mx-auto mb-4 text-slate-400"></i>
+                        <h3 class="text-xl font-semibold">No jobs found</h3>
+                        <p>Try adjusting your search filters.</p>
+                    </div>`;
+                    initIcons();
+                    return;
+                }
+
+                jobs.forEach(job => {
+                    const jobCard = document.createElement('div');
+                    jobCard.className = 'bg-white p-6 rounded-lg shadow-lg border border-transparent hover:border-primary-500 transition-all duration-300 transform hover:scale-[1.02]';
+                    jobCard.innerHTML = `
+                        <div class="flex flex-col sm:flex-row justify-between sm:items-center">
+                            <div>
+                                <h2 class="text-2xl font-bold text-primary-700 hover:underline">${job.title}</h2>
+                                <div class="text-lg font-semibold text-slate-800 mt-1">${job.company}</div>
+                                <div class="flex items-center gap-6 text-slate-500 mt-2 text-sm">
+                                    <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4"></i> ${job.location}</span>
+                                    <span class="flex items-center gap-1.5"><i data-lucide="briefcase" class="w-4 h-4"></i> ${job.type}</span>
+                                </div>
+                            </div>
+                            <div class="mt-4 sm:mt-0 flex-shrink-0">
+                                <button class="btn-apply bg-primary-600 text-white font-semibold px-6 py-2 rounded-md hover:bg-primary-700 transition duration-300 w-full sm:w-auto" data-job-id="${job.id}" data-job-title="${job.title}" data-company="${job.company}">
+                                    Apply Now
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-slate-600 mt-4 pt-4 border-t border-slate-100">${job.description}</p>
+                    `;
+                    jobListContainer.appendChild(jobCard);
+                });
+                
+                // Add event listeners to new apply buttons
+                document.querySelectorAll('.btn-apply').forEach(button => {
+                    button.addEventListener('click', handleJobApply);
+                });
+                
+                initIcons();
+            }
+
+            /**
+             * Render the list of company profiles
+             * @param {Array} companies - Array of company objects
+             */
+            function renderCompanyProfiles(companies) {
+                if (!companyListContainer) return;
+                companyListContainer.innerHTML = ''; // Clear existing
+                
+                companies.forEach(company => {
+                    const companyCard = document.createElement('div');
+                    companyCard.className = 'bg-white rounded-xl shadow-lg overflow-hidden transition-transform duration-300 hover:shadow-2xl hover:-translate-y-1';
+                    companyCard.innerHTML = `
+                        <div class="p-8">
+                            <div class="flex flex-col sm:flex-row items-center gap-6">
+                                <img src="${company.logo}" alt="${company.name} Logo" class="w-24 h-24 rounded-full border-4 border-slate-100 flex-shrink-0">
+                                <div class="text-center sm:text-left">
+                                    <h2 class="text-2xl font-bold text-slate-900">${company.name}</h2>
+                                    <p class="text-sm font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full inline-block mt-2">${company.industry}</p>
+                                </div>
+                            </div>
+                            <p class="text-slate-600 mt-6">${company.description}</p>
+                            <button class="nav-link mt-6 w-full text-center bg-slate-100 text-slate-700 font-semibold px-6 py-2 rounded-md hover:bg-primary-100 hover:text-primary-700 transition duration-300" data-page="page-job-listings">
+                                View Jobs from ${company.name}
+                            </button>
+                        </div>
+                    `;
+                    companyListContainer.appendChild(companyCard);
+                });
+
+                // Add event listeners to new nav-links
+                companyListContainer.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', handleNavClick);
+                });
+            }
+
+            /**
+             * Render the list of applications for the student dashboard
+             * @param {Array} applications - Array of application objects
+             */
+            function renderApplicationList(applications) {
+                if (!applicationListContainer) return;
+                applicationListContainer.innerHTML = ''; // Clear existing
+
+                if (applications.length === 0) {
+                    applicationListContainer.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center p-8 text-slate-500">
+                                <i data-lucide="inbox" class="w-16 h-16 mx-auto mb-4 text-slate-400"></i>
+                                <h3 class="text-xl font-semibold">No Applications Yet</h3>
+                                <p class="mt-2">Start applying for jobs to see your progress here.</p>
+                                <button data-page="page-job-listings" class="nav-link mt-6 bg-primary-600 text-white font-semibold px-6 py-2 rounded-md hover:bg-primary-700 transition duration-300">
+                                    Browse Jobs
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    applicationListContainer.querySelector('.nav-link').addEventListener('click', handleNavClick);
+                    initIcons();
+                    return;
+                }
+
+                const statusColors = {
+                    'Applied': 'bg-blue-100 text-blue-700',
+                    'Under Review': 'bg-yellow-100 text-yellow-700',
+                    'Interview': 'bg-green-100 text-green-700',
+                    'Rejected': 'bg-red-100 text-red-700'
+                };
+
+                applications.forEach(app => {
+                    const appRow = document.createElement('tr');
+                    appRow.className = 'hover:bg-slate-50 transition-colors';
+                    const statusClass = statusColors[app.status] || 'bg-slate-100 text-slate-700';
+                    appRow.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-base font-semibold text-slate-800">${app.jobTitle}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-base text-slate-600">${app.company}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-base text-slate-600">${app.dateApplied}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full ${statusClass}">
+                                ${app.status}
+                            </span>
+                        </td>
+                    `;
+                    applicationListContainer.appendChild(appRow);
+                });
+            }
+
+            // --- EVENT HANDLERS ---
+            
+            /**
+             * Handle clicks on navigation links
+             * @param {Event} e - The click event
+             */
+            function handleNavClick(e) {
+                const target = e.currentTarget;
+                const pageId = target.dataset.page;
+                if (pageId) {
+                    showPage(pageId);
+                }
+            }
+            
+            /**
+             * Toggle the mobile menu
+             */
+            function toggleMobileMenu() {
+                mobileMenu.classList.toggle('hidden');
+                menuIconOpen.classList.toggle('hidden');
+                menuIconClose.classList.toggle('hidden');
+            }
+
+            /**
+             * Handle job application click
+             * @param {Event} e - The click event
+             */
+            function handleJobApply(e) {
+                if (!authState.isStudentLoggedIn) {
+                    showToast('Please login as a student to apply', true);
+                    showPage('page-student-login');
+                    return;
+                }
+                
+                const button = e.currentTarget;
+                const jobId = button.dataset.jobId;
+                const jobTitle = button.dataset.jobTitle;
+                const company = button.dataset.company;
+
+                // Check if already applied
+                const hasApplied = mockApplications.some(app => app.jobTitle === jobTitle && app.company === company);
+
+                if (hasApplied) {
+                    showToast('You have already applied for this job', true);
+                } else {
+                    // Add to mock applications
+                    const newApplication = {
+                        jobTitle: jobTitle,
+                        company: company,
+                        dateApplied: new Date().toISOString().split('T')[0],
+                        status: 'Applied'
+                    };
+                    mockApplications.push(newApplication);
+                    showToast(`Successfully applied for ${jobTitle}`);
+                    // Re-render dashboard if active
+                    if (document.getElementById('page-student-dashboard').classList.contains('active')) {
+                        renderApplicationList(mockApplications);
+                    }
+                }
+            }
+            
+            /**
+             * Handle job filtering
+             */
+            function handleFilterJobs() {
+                const keyword = document.getElementById('filter-keyword').value.toLowerCase();
+                const location = document.getElementById('filter-location').value.toLowerCase();
+                const type = document.getElementById('filter-type').value;
+
+                const filteredJobs = mockJobs.filter(job => {
+                    const titleMatch = job.title.toLowerCase().includes(keyword);
+                    const descMatch = job.description.toLowerCase().includes(keyword);
+                    const companyMatch = job.company.toLowerCase().includes(keyword);
+                    const locationMatch = job.location.toLowerCase().includes(location);
+                    const typeMatch = type === '' || job.type === type;
+                    
+                    return (titleMatch || descMatch || companyMatch) && locationMatch && typeMatch;
+                });
+
+                renderJobListings(filteredJobs);
+            }
+
+            /**
+             * Handle student login form submission
+             * @param {Event} e - The submit event
+             */
+            function handleStudentLogin(e) {
+                e.preventDefault();
+                authState.isStudentLoggedIn = true;
+                authState.isAdminLoggedIn = false;
+                updateNav();
+                showPage('page-student-dashboard');
+                showToast('Login successful!');
+            }
+            
+            /**
+             * Handle admin login form submission
+             * @param {Event} e - The submit event
+             */
+            function handleAdminLogin(e) {
+                e.preventDefault();
+                authState.isStudentLoggedIn = false;
+                authState.isAdminLoggedIn = true;
+                updateNav();
+                showPage('page-admin-dashboard');
+                showToast('Admin login successful!');
+            }
+            
+            /**
+             * Handle student registration form submission
+             * @param {Event} e - The submit event
+             */
+            function handleStudentRegister(e) {
+                e.preventDefault();
+                // Mock registration success
+                showToast('Registration successful! Please log in.');
+                showPage('page-student-login');
+                
+                // Clear form (optional)
+                e.target.reset();
+            }
+
+            /**
+             * Handle logout for both student and admin
+             */
+            function handleLogout() {
+                authState.isStudentLoggedIn = false;
+                authState.isAdminLoggedIn = false;
+                updateNav();
+                showPage('page-home');
+                showToast('You have been logged out.');
+            }
+
+            // --- EVENT LISTENERS ---
+            navLinks.forEach(link => {
+                link.addEventListener('click', handleNavClick);
+            });
+            
+            mobileMenuButton.addEventListener('click', toggleMobileMenu);
+
+            studentLogoutButtons.forEach(btn => btn.addEventListener('click', handleLogout));
+            adminLogoutButtons.forEach(btn => btn.addEventListener('click', handleLogout));
+            
+            if (filterButton) {
+                filterButton.addEventListener('click', handleFilterJobs);
+            }
+            
+            if (formStudentLogin) {
+                formStudentLogin.addEventListener('submit', handleStudentLogin);
+            }
+            
+            if (formAdminLogin) {
+                formAdminLogin.addEventListener('submit', handleAdminLogin);
+            }
+            
+            if (formStudentRegister) {
+                formStudentRegister.addEventListener('submit', handleStudentRegister);
+            }
+
+            // --- INITIALIZATION ---
+            initIcons();
+            updateNav();
+            showPage('page-home'); // Show home page on load
+        });
+    </script>
+</body>
+</html>
